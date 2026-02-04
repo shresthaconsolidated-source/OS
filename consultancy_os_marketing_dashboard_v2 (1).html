@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consultancy OS – Marketing Dashboard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#0F172A;
+      --stroke:rgba(148,163,184,.12);
+      --stroke2:rgba(148,163,184,.18);
+      --text:#E5E7EB;
+      --muted:#9CA3AF;
+      --muted2:#94A3B8;
+      --cyan:#22D3EE;
+      --good:#39FF88;
+      --bad:#FF3B57;
+      --shadow: 0 14px 40px rgba(0,0,0,.55);
+      --r:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background: radial-gradient(1200px 800px at 30% 10%, rgba(34,211,238,.12), transparent 55%),
+                  radial-gradient(900px 600px at 70% 30%, rgba(57,255,136,.10), transparent 55%),
+                  linear-gradient(180deg, #0B1220 0%, var(--bg) 55%, #0B1220 100%);
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:22px;
+    }
+    .mac{
+      width:min(1400px, 98vw);
+      height:min(820px, 92vh);
+      border-radius:26px;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .topbar{
+      height:54px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border-bottom:1px solid var(--stroke);
+    }
+    .traffic{display:flex; gap:8px; align-items:center;}
+    .dot{width:12px;height:12px;border-radius:50%}
+    .dot.r{background:#FF5F57}
+    .dot.y{background:#FEBB2E}
+    .dot.g{background:#28C840}
+    .brand{display:flex; align-items:center; gap:10px; font-weight:800;}
+    .brand .title{font-size:18px;}
+    .icons{display:flex; gap:10px; opacity:.8;}
+    .ico{width:28px;height:28px;border-radius:10px;background: rgba(255,255,255,.04);border:1px solid var(--stroke);}
+
+    .wrap{height: calc(100% - 54px);display:grid;grid-template-columns: 270px 1fr;}
+    aside{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border-right:1px solid var(--stroke);
+      padding:18px 14px;
+    }
+    .aside-group{margin-bottom:16px;}
+    .aside-label{font-size:12px; color:var(--muted2); margin:2px 8px 10px; letter-spacing:.4px; text-transform: uppercase;}
+    .select{
+      width:100%;
+      background: rgba(255,255,255,.035);
+      border:1px solid var(--stroke2);
+      border-radius:12px;
+      padding:10px 12px;
+      color:var(--text);
+      outline:none;
+      font-weight:700;
+    }
+    .checks{
+      padding:10px 10px 4px;
+      border:1px solid var(--stroke);
+      border-radius:14px;
+      background: rgba(0,0,0,.10);
+    }
+    .chk{display:flex;align-items:center;gap:10px;padding:8px 6px;color:var(--text);font-weight:600;font-size:13px;}
+    .chk input{accent-color: var(--cyan); width:16px; height:16px;}
+
+    .nav{margin-top:14px;padding-top:10px;border-top:1px solid var(--stroke);}
+    .nav a{
+      display:flex; gap:10px; align-items:center;
+      padding:10px 10px;border-radius:12px;text-decoration:none;
+      color:var(--muted2);font-weight:600;font-size:13px;border:1px solid transparent;
+    }
+    .nav a.active{background: rgba(34,211,238,.10);border-color: rgba(34,211,238,.25);color:var(--text);}
+    .nav .bullet{width:10px;height:10px;border-radius:3px;background: rgba(148,163,184,.28);border:1px solid rgba(148,163,184,.20);}
+    .nav a.active .bullet{background: rgba(34,211,238,.75);border-color: rgba(34,211,238,.35);box-shadow: 0 0 0 6px rgba(34,211,238,.10);}
+
+    main{padding:18px;overflow:auto;}
+    .grid{display:grid;grid-template-columns: repeat(12, 1fr);gap:14px;}
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border:1px solid var(--stroke);
+      border-radius: var(--r);
+      padding: 14px 16px;
+      box-shadow: 0 10px 26px rgba(0,0,0,.30);
+    }
+    .kpi{grid-column: span 3;min-height:88px;display:flex;flex-direction:column;justify-content:space-between;}
+    .kpi .label{color:var(--muted2);font-size:12px;font-weight:700;}
+    .kpi .row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:8px;}
+    .kpi .value{font-size:26px;font-weight:800;white-space:nowrap;}
+    .kpi .delta{display:flex;align-items:center;gap:6px;font-weight:800;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--stroke);background: rgba(0,0,0,.10);white-space:nowrap;}
+    .up{color:var(--good)} .down{color:var(--bad)}
+    .delta .tri{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;}
+    .tri.up{border-bottom:8px solid var(--good)} .tri.down{border-top:8px solid var(--bad)}
+
+    .section-title{font-weight:800;font-size:16px;margin-bottom:10px;}
+    .subtle{color:var(--muted2);font-size:12px;font-weight:600;}
+    .chartCard{grid-column: span 7; min-height:310px;}
+    .tableCard{grid-column: span 5; min-height:310px;}
+    .bottomLeft{grid-column: span 7;}
+    .bottomRight{grid-column: span 5;}
+
+    .alert{
+      display:flex; align-items:center; gap:10px;
+      padding:12px 14px;border-radius:14px;
+      border:1px solid rgba(255,59,87,.25);
+      background: rgba(255,59,87,.08);
+      color:#FF98A8;font-weight:700;
+    }
+    .alert .icon{width:22px;height:22px;border-radius:8px;display:grid;place-items:center;background: rgba(255,59,87,.14);border:1px solid rgba(255,59,87,.25);color: var(--bad);font-weight:900;}
+
+    table{width:100%;border-collapse:collapse;font-size:13px;overflow:hidden;border-radius:14px;border:1px solid var(--stroke);background: rgba(0,0,0,.10);}
+    th,td{padding:12px 12px;border-bottom:1px solid var(--stroke);text-align:left;white-space:nowrap;}
+    th{color:var(--muted2);font-size:12px;font-weight:800;letter-spacing:.3px;}
+    tr:last-child td{border-bottom:none;}
+    .row-strong{background: rgba(255,255,255,.03);}
+
+    .loading{
+      grid-column: 1 / -1;
+      padding:18px;border:1px dashed rgba(148,163,184,.30);
+      border-radius:16px;color:var(--muted2);
+      display:flex;justify-content:space-between;gap:12px;align-items:center;
+    }
+    .pill{padding:7px 10px;border-radius:999px;border:1px solid var(--stroke);background: rgba(0,0,0,.12);font-weight:800;font-size:12px;color:var(--muted2);}
+    .small{font-size:12px;color:var(--muted2)}
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center;
+      padding:10px 12px; border-radius:12px;
+      border:1px solid rgba(34,211,238,.28);
+      background: rgba(34,211,238,.12);
+      color:var(--text); font-weight:800; font-size:12px;
+      cursor:pointer;
+    }
+    .btn:hover{background: rgba(34,211,238,.16)}
+    .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    .input{
+      width:100%;
+      background: rgba(255,255,255,.035);
+      border:1px solid var(--stroke2);
+      border-radius:12px;
+      padding:10px 12px;
+      color:var(--text);
+      outline:none;
+      font-weight:700;
+    }
+  </style>
+</head>
+<body>
+  <div class="mac">
+    <div class="topbar">
+      <div class="traffic"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div class="brand"><span class="title">Consultancy OS</span></div>
+      <div class="icons"><div class="ico"></div><div class="ico"></div><div class="ico"></div></div>
+    </div>
+
+    <div class="wrap">
+      <aside>
+        <div class="aside-group">
+          <div class="aside-label">Date Range</div>
+          <select class="select" id="dateRange">
+            <option value="this_month" selected>This Month</option>
+            <option value="last_month">Last Month</option>
+            <option value="all_time">All Time</option>
+          </select>
+        </div>
+
+        <div class="aside-group">
+          <div class="aside-label">Source Filter</div>
+          <div class="checks" id="sourceChecks"></div>
+        </div>
+
+        <div class="nav">
+          <a href="#" class="active"><span class="bullet"></span> Dashboard</a>
+          <a href="#"><span class="bullet"></span> Call Center</a>
+          <a href="#"><span class="bullet"></span> Sales & Visa</a>
+          <a href="#"><span class="bullet"></span> IELTS Dept</a>
+          <a href="#"><span class="bullet"></span> Marketing</a>
+          <a href="#"><span class="bullet"></span> Reports</a>
+        </div>
+
+        <div style="margin-top:14px" class="small">Data sources: Google Sheets (CSV)</div>
+      </aside>
+
+      <main>
+        <div class="grid" id="grid">
+          <div class="loading" id="loading">
+            <div>
+              <div style="font-weight:900; color:#E5E7EB">Loading dashboard data…</div>
+              <div class="small">Fetching Marketing Spend + Leads CSV.</div>
+            </div>
+            <div class="pill" id="loadStatus">0%</div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+<script>
+  // Your URLs (kept)
+  const MARKETING_SPEND_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT_6sdL4MsE0nUKfC_IyV0lbk9D81bYT3Z58ZPzk2HBE0MZX_pVjpQdMF_gKfJS_0tY6uDTHUvg8OIQ/pub?gid=1245492023&single=true&output=csv";
+  const LEADS_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT_6sdL4MsE0nUKfC_IyV0lbk9D81bYT3Z58ZPzk2HBE0MZX_pVjpQdMF_gKfJS_0tY6uDTHUvg8OIQ/pub?gid=0&single=true&output=csv";
+
+  function $(id){ return document.getElementById(id); }
+
+  function parseCSV(text){
+    const rows = [];
+    let row = [], cell = "", inQuotes = false;
+    for(let i=0;i<text.length;i++){
+      const c = text[i];
+      if(c === '"'){
+        if(inQuotes && text[i+1] === '"'){ cell += '"'; i++; }
+        else inQuotes = !inQuotes;
+      } else if(c === "," && !inQuotes){
+        row.push(cell); cell = "";
+      } else if((c === "\n" || c === "\r") && !inQuotes){
+        if(c === "\r" && text[i+1] === "\n") i++;
+        row.push(cell);
+        if(row.length > 1 || row[0].trim() !== "") rows.push(row);
+        row = []; cell = "";
+      } else {
+        cell += c;
+      }
+    }
+    row.push(cell);
+    if(row.length > 1 || row[0].trim() !== "") rows.push(row);
+
+    const header = rows.shift().map(h => h.trim());
+    return rows.map(r => {
+      const obj = {};
+      header.forEach((h, idx) => obj[h] = (r[idx] ?? "").trim());
+      return obj;
+    });
+  }
+
+  function parseDateAny(s){
+    if(!s) return null;
+    const t = s.trim();
+    if(/^\d{4}-\d{2}-\d{2}/.test(t)){
+      const d = new Date(t);
+      return isNaN(d) ? null : d;
+    }
+    const m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if(m){
+      const d = new Date(Number(m[3]), Number(m[1])-1, Number(m[2]));
+      return isNaN(d) ? null : d;
+    }
+    return null;
+  }
+
+  function monthKey(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; }
+  function safeNum(x){
+    const n = Number(String(x).replace(/[^0-9.\-]/g,""));
+    return isFinite(n) ? n : 0;
+  }
+  function formatNPR(n){
+    if(!isFinite(n)) return "NPR 0";
+    return "NPR " + Math.round(n).toLocaleString("en-US");
+  }
+  function pctDelta(curr, prev){
+    if(!isFinite(curr) || !isFinite(prev) || prev === 0) return null;
+    return ((curr - prev) / prev) * 100;
+  }
+  function normalizeSource(s){
+    const t = (s || "").trim();
+    if(!t) return "Unknown";
+    const low = t.toLowerCase();
+    if(low.includes("facebook")) return "Facebook";
+    if(low.includes("tiktok")) return "TikTok";
+    if(low.includes("walk")) return "Walk-in";
+    if(low.includes("insta")) return "Instagram";
+    if(low.includes("google")) return "Google";
+    if(low.includes("refer")) return "Referral";
+    if(low.includes("other")) return "Other";
+    return t;
+  }
+
+  let spendRows = [], leadRows = [];
+  let charts = {};
+
+  async function fetchText(url){
+    const res = await fetch(url, {cache:"no-store", mode:"cors"});
+    if(!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+    return await res.text();
+  }
+
+  async function fetchData(){
+    const status = $("loadStatus");
+    status.textContent = "10%";
+    const [spendText, leadText] = await Promise.all([
+      fetchText(MARKETING_SPEND_CSV),
+      fetchText(LEADS_CSV)
+    ]);
+    status.textContent = "60%";
+    spendRows = parseCSV(spendText);
+    leadRows = parseCSV(leadText);
+    status.textContent = "90%";
+  }
+
+  function buildSourceFilter(){
+    const sources = new Set();
+    spendRows.forEach(r => sources.add(normalizeSource(r["Source"])));
+    leadRows.forEach(r => sources.add(normalizeSource(r["Source"])));
+    const order = ["Facebook","TikTok","Walk-in","Instagram","Google","Referral","Other","Unknown"];
+    const ordered = order.filter(s => sources.has(s)).concat([...sources].filter(s => !order.includes(s)).sort());
+
+    const box = $("sourceChecks");
+    box.innerHTML = "";
+    ordered.forEach((s, idx) => {
+      const id = `src_${idx}`;
+      const div = document.createElement("label");
+      div.className = "chk";
+      div.innerHTML = `<input type="checkbox" id="${id}" checked> <span>${s}</span>`;
+      box.appendChild(div);
+      div.querySelector("input").addEventListener("change", render);
+    });
+  }
+  function getSelectedSources(){
+    const labels = [...$("sourceChecks").querySelectorAll("label.chk")];
+    const selected = [];
+    labels.forEach(l => {
+      if(l.querySelector("input").checked) selected.push(l.querySelector("span").textContent);
+    });
+    return new Set(selected);
+  }
+  function rangeFor(mode, allDates){
+    const today = new Date();
+    const monthsInData = [...new Set(allDates.filter(Boolean).map(d => monthKey(d)))].sort();
+    const latestKey = monthsInData.length ? monthsInData[monthsInData.length - 1] : monthKey(today);
+
+    let currKey = monthKey(today);
+    if(!monthsInData.includes(currKey)) currKey = latestKey;
+
+    let targetKey = currKey;
+    if(mode === "last_month"){
+      const idx = monthsInData.indexOf(currKey);
+      if(idx > 0) targetKey = monthsInData[idx - 1];
+    }
+    if(mode === "all_time") return {mode, currKey:null, prevKey:null};
+
+    const prevKey = (() => {
+      const idx = monthsInData.indexOf(targetKey);
+      return (idx > 0) ? monthsInData[idx - 1] : null;
+    })();
+
+    return {mode, currKey:targetKey, prevKey};
+  }
+
+  function compute(){
+    const mode = $("dateRange").value;
+    const allDates = spendRows.map(r => parseDateAny(r["Month"])).concat(leadRows.map(r => parseDateAny(r["Date"])));
+    const r = rangeFor(mode, allDates);
+    const selectedSources = getSelectedSources();
+
+    let spendCurr = 0, spendPrev = 0;
+    const bySourceSpendCurr = new Map();
+
+    spendRows.forEach(row => {
+      const d = parseDateAny(row["Month"]);
+      const src = normalizeSource(row["Source"]);
+      if(!selectedSources.has(src)) return;
+      const amt = safeNum(row["Amount Spent (NPR)"] || row["Amount Spent"] || row["Spend"]);
+
+      if(mode === "all_time"){
+        spendCurr += amt;
+        bySourceSpendCurr.set(src, (bySourceSpendCurr.get(src)||0) + amt);
+      } else {
+        if(d && monthKey(d) === r.currKey){
+          spendCurr += amt;
+          bySourceSpendCurr.set(src, (bySourceSpendCurr.get(src)||0) + amt);
+        }
+        if(d && r.prevKey && monthKey(d) === r.prevKey) spendPrev += amt;
+      }
+    });
+
+    let leadsCurr = 0, leadsPrev = 0, unknownCurr = 0;
+    const bySourceCurr = new Map();
+
+    leadRows.forEach(row => {
+      const d = parseDateAny(row["Date"]);
+      const src = normalizeSource(row["Source"]);
+      if(!selectedSources.has(src)) return;
+      const isUnknown = (src === "Unknown" || src === "Other");
+
+      if(mode === "all_time"){
+        leadsCurr += 1;
+        if(isUnknown) unknownCurr += 1;
+        bySourceCurr.set(src, (bySourceCurr.get(src)||0) + 1);
+      } else {
+        if(d && monthKey(d) === r.currKey){
+          leadsCurr += 1;
+          if(isUnknown) unknownCurr += 1;
+          bySourceCurr.set(src, (bySourceCurr.get(src)||0) + 1);
+        }
+        if(d && r.prevKey && monthKey(d) === r.prevKey) leadsPrev += 1;
+      }
+    });
+
+    // Qualified = Total leads (your rule for now)
+    const qualifiedCurr = leadsCurr;
+    const qualifiedPrev = leadsPrev;
+
+    const cplqCurr = qualifiedCurr > 0 ? spendCurr / qualifiedCurr : 0;
+    const cplqPrev = qualifiedPrev > 0 ? spendPrev / qualifiedPrev : 0;
+
+    const unkPct = leadsCurr > 0 ? (unknownCurr / leadsCurr) * 100 : 0;
+
+    const sources = [...new Set([...bySourceCurr.keys(), ...bySourceSpendCurr.keys()])];
+    const order = ["Facebook","TikTok","Walk-in","Instagram","Google","Referral","Other","Unknown"];
+    sources.sort((a,b)=>{
+      const ia = order.indexOf(a), ib = order.indexOf(b);
+      if(ia !== -1 && ib !== -1) return ia-ib;
+      if(ia !== -1) return -1;
+      if(ib !== -1) return 1;
+      return a.localeCompare(b);
+    });
+
+    const leaderboard = sources.map(src => {
+      const spend = bySourceSpendCurr.get(src) || 0;
+      const leads = bySourceCurr.get(src) || 0;
+      const cost = leads > 0 ? (spend / leads) : 0;
+      return {src, spend, cost};
+    });
+
+    return {mode, r, spendCurr, spendPrev, leadsCurr, leadsPrev, qualifiedCurr, qualifiedPrev, cplqCurr, cplqPrev, unkPct, leaderboard};
+  }
+
+  function kpiCard({label, value, deltaPct, goodWhenUp=true}){
+    const isUp = deltaPct !== null && deltaPct >= 0;
+    const good = goodWhenUp ? isUp : !isUp;
+    const cls = good ? "up" : "down";
+    const tri = isUp ? "up" : "down";
+    const deltaText = (deltaPct === null) ? "—" : `${Math.abs(deltaPct).toFixed(0)}%`;
+    return `
+      <div class="card kpi">
+        <div class="label">${label}</div>
+        <div class="row">
+          <div class="value">${value}</div>
+          <div class="delta ${cls}">
+            <span class="tri ${tri}"></span>
+            ${deltaText}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function render(){
+    const data = compute();
+    const grid = $("grid");
+    grid.innerHTML = "";
+
+    const spendDelta = pctDelta(data.spendCurr, data.spendPrev);
+    const leadsDelta = pctDelta(data.leadsCurr, data.leadsPrev);
+    const qualDelta  = pctDelta(data.qualifiedCurr, data.qualifiedPrev);
+    const cplqDelta  = pctDelta(data.cplqCurr, data.cplqPrev);
+
+    grid.insertAdjacentHTML("beforeend", `
+      ${kpiCard({label:"Total Ad Spend", value: formatNPR(data.spendCurr), deltaPct: spendDelta, goodWhenUp:false})}
+      ${kpiCard({label:"Total Leads Generated", value: data.leadsCurr.toLocaleString("en-US"), deltaPct: leadsDelta, goodWhenUp:true})}
+      ${kpiCard({label:"Qualified Leads", value: data.qualifiedCurr.toLocaleString("en-US"), deltaPct: qualDelta, goodWhenUp:true})}
+      ${kpiCard({label:"Cost Per Qualified Lead", value: formatNPR(data.cplqCurr), deltaPct: cplqDelta, goodWhenUp:false})}
+    `);
+
+    grid.insertAdjacentHTML("beforeend", `
+      <div class="card chartCard">
+        <div class="section-title">Quality Ratio</div>
+        <div class="subtle">Qualified vs Junk by Source</div>
+        <div style="height:245px; margin-top:10px;"><canvas id="qualityChart"></canvas></div>
+      </div>
+
+      <div class="card tableCard">
+        <div class="section-title">Lead Source Leaderboard</div>
+        <div class="subtle">Spend vs Cost/Qual Lead</div>
+        <div style="margin-top:10px;">
+          <table>
+            <thead><tr><th style="width:45%">Source</th><th style="width:25%">Spend</th><th style="width:30%">Cost/Qual Lead</th></tr></thead>
+            <tbody id="leaderBody"></tbody>
+          </table>
+        </div>
+      </div>
+    `);
+
+    const body = $("leaderBody");
+    body.innerHTML = "";
+    data.leaderboard.forEach(r => {
+      const strong = (r.src === "Facebook");
+      body.insertAdjacentHTML("beforeend", `
+        <tr class="${strong ? "row-strong" : ""}">
+          <td style="font-weight:800">${r.src}</td>
+          <td>${formatNPR(r.spend)}</td>
+          <td style="font-weight:800">${formatNPR(r.cost)}</td>
+        </tr>
+      `);
+    });
+
+    grid.insertAdjacentHTML("beforeend", `
+      <div class="card bottomLeft">
+        <div class="alert"><span class="icon">!</span><span>⚠️ Unknown Source: ${data.unkPct.toFixed(0)}%</span></div>
+      </div>
+
+      <div class="card bottomRight">
+        <div class="section-title">Quarterly Target</div>
+        <div class="subtle">Progress</div>
+        <div style="height:190px; margin-top:10px;"><canvas id="gaugeChart"></canvas></div>
+      </div>
+    `);
+
+    Object.values(charts).forEach(c => { try{ c.destroy(); }catch(e){} });
+    charts = {};
+
+    const labels = ["Facebook","TikTok"];
+    const qData = labels.map(_ => 1);
+    const junkData = labels.map(_ => 0);
+    const qctx = document.getElementById("qualityChart").getContext("2d");
+    charts.quality = new Chart(qctx, {
+      type:"bar",
+      data:{labels, datasets:[
+        {label:"Qualified", data:qData, backgroundColor:"rgba(57,255,136,.85)", borderRadius:10, stack:"s"},
+        {label:"Junk", data:junkData, backgroundColor:"rgba(255,59,87,.85)", borderRadius:10, stack:"s"}
+      ]},
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ labels:{ color:"rgba(229,231,235,.85)", boxWidth:12, boxHeight:12 } } },
+        scales:{
+          x:{ ticks:{ color:"rgba(148,163,184,.9)", font:{weight:"700"} }, grid:{display:false} },
+          y:{ ticks:{ color:"rgba(148,163,184,.9)" }, grid:{ color:"rgba(148,163,184,.12)" }, beginAtZero:true }
+        }
+      }
+    });
+
+    const gctx = document.getElementById("gaugeChart").getContext("2d");
+    const val = 45;
+    charts.gauge = new Chart(gctx, {
+      type:"doughnut",
+      data:{ datasets:[{ data:[val, 100-val], backgroundColor:["rgba(34,211,238,.9)","rgba(148,163,184,.18)"], borderWidth:0, cutout:"72%"}] },
+      options:{ responsive:true, maintainAspectRatio:false, rotation:-90, circumference:180, plugins:{legend:{display:false}, tooltip:{enabled:false}} },
+      plugins:[{
+        id:"centerText",
+        afterDraw(chart){
+          const meta = chart.getDatasetMeta(0).data[0];
+          if(!meta) return;
+          const {ctx} = chart;
+          ctx.save();
+          ctx.fillStyle = "rgba(229,231,235,.95)";
+          ctx.font = "800 44px Inter";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(val+"%", meta.x, meta.y+18);
+          ctx.restore();
+        }
+      }]
+    });
+  }
+
+  function showFallbackUploader(errorMsg){
+    const grid = $("grid");
+    grid.innerHTML = `
+      <div class="card" style="grid-column:1/-1">
+        <div class="section-title">Failed to load CSV</div>
+        <div class="small" style="margin-top:6px;color:#FF98A8;font-weight:700">${errorMsg}</div>
+
+        <div style="margin-top:14px" class="small">
+          This usually happens because Google Sheets CSV blocks browser requests (CORS) when you open the dashboard as a local file.
+        </div>
+
+        <div style="margin-top:14px" class="section-title" style="font-size:14px">Fix options (pick one)</div>
+
+        <div class="card" style="margin-top:10px;background:rgba(0,0,0,.10);border:1px solid rgba(148,163,184,.18)">
+          <div style="font-weight:900">Option 1: Run locally with a tiny server (recommended)</div>
+          <div class="small" style="margin-top:6px">Put this HTML in a folder. Open Terminal in that folder and run:</div>
+          <div class="small" style="margin-top:6px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace; color:#E5E7EB">
+            python -m http.server 8000
+          </div>
+          <div class="small" style="margin-top:6px">Then open: http://localhost:8000</div>
+        </div>
+
+        <div class="card" style="margin-top:10px;background:rgba(0,0,0,.10);border:1px solid rgba(148,163,184,.18)">
+          <div style="font-weight:900">Option 2: Upload CSVs manually (works even offline)</div>
+          <div class="row" style="margin-top:10px">
+            <div style="min-width:240px">
+              <div class="small">Marketing Spend CSV</div>
+              <input class="input" type="file" id="spendFile" accept=".csv">
+            </div>
+            <div style="min-width:240px">
+              <div class="small">Leads CSV</div>
+              <input class="input" type="file" id="leadFile" accept=".csv">
+            </div>
+            <button class="btn" id="loadFilesBtn">Load Files</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:10px;background:rgba(0,0,0,.10);border:1px solid rgba(148,163,184,.18)">
+          <div style="font-weight:900">Option 3: Host on GitHub Pages / Netlify</div>
+          <div class="small" style="margin-top:6px">When hosted over https, browser fetch works more reliably. (Still depends on Google Sheets CORS.)</div>
+        </div>
+      </div>
+    `;
+
+    $("loadFilesBtn").addEventListener("click", async () => {
+      const s = $("spendFile").files?.[0];
+      const l = $("leadFile").files?.[0];
+      if(!s || !l) return alert("Select both CSV files first.");
+      const [st, lt] = await Promise.all([s.text(), l.text()]);
+      spendRows = parseCSV(st);
+      leadRows = parseCSV(lt);
+      buildSourceFilter();
+      render();
+    });
+  }
+
+  async function init(){
+    try{
+      await fetchData();
+      $("loadStatus").textContent = "100%";
+      $("loading").remove();
+      buildSourceFilter();
+      $("dateRange").addEventListener("change", render);
+      render();
+    }catch(err){
+      console.error(err);
+      if($("loading")) $("loading").remove();
+      showFallbackUploader(String(err));
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
